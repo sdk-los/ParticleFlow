@@ -15,6 +15,10 @@ window.ParticleSystem = window.ParticleSystem || {};
     particleRepulsionEnabled: null,
     particleRepulsionStrength: null,
     particleRepulsionRadius: null,
+    fluidEnabled: null,
+    fluidGravity: null,
+    fluidPressure: null,
+    fluidCursorStrength: null,
     selfDriftEnabled: null,
     selfDriftIntensity: null,
     selfDriftSpeed: null,
@@ -164,7 +168,7 @@ window.ParticleSystem = window.ParticleSystem || {};
 
   /* ── Display helpers ── */
   ParticleSystem.formatDisplayValue = function formatDisplayValue(key, value) {
-    if (key === 'attractionForce' || key === 'trailOpacity' || key === 'selfDriftIntensity' || key === 'selfDriftOrbitRepulsionStrength' || key === 'particleRepulsionStrength' || key === 'velocityStretchStrength') return value.toFixed(2);
+    if (key === 'attractionForce' || key === 'trailOpacity' || key === 'selfDriftIntensity' || key === 'selfDriftOrbitRepulsionStrength' || key === 'particleRepulsionStrength' || key === 'velocityStretchStrength' || key === 'fluidGravity' || key === 'fluidPressure' || key === 'fluidCursorStrength') return value.toFixed(2);
     if (key === 'pointerTrailLifetime') return `${Math.round(value)} мс`;
     if (key === 'pointerTrailSize' || key === 'pointerTrailMinDistance') return `${Math.round(value)} px`;
     if (key === 'chromaticAberration') return `${Math.round(value)} px`;
@@ -175,7 +179,7 @@ window.ParticleSystem = window.ParticleSystem || {};
   };
 
   ParticleSystem.getToggleLabelText = function getToggleLabelText(key, checked) {
-    if (key === 'bounce' || key === 'showParticleCount' || key === 'showFps' || key === 'selfDriftEnabled' || key === 'selfDriftOrbitRepulsionEnabled' || key === 'particleRepulsionEnabled' || key === 'cursorInteractionEnabled' || key === 'adaptiveQualityEnabled' || key === 'prioritizeLastChangedSetting' || key === 'particleSizeVariance' || key === 'depthEnabled') {
+    if (key === 'bounce' || key === 'showParticleCount' || key === 'showFps' || key === 'selfDriftEnabled' || key === 'selfDriftOrbitRepulsionEnabled' || key === 'particleRepulsionEnabled' || key === 'fluidEnabled' || key === 'cursorInteractionEnabled' || key === 'adaptiveQualityEnabled' || key === 'prioritizeLastChangedSetting' || key === 'particleSizeVariance' || key === 'depthEnabled') {
       return checked ? 'Включена' : 'Выключена';
     }
     if (key === 'velocityStretchEnabled') return checked ? 'Включен' : 'Выключен';
@@ -434,6 +438,14 @@ window.ParticleSystem = window.ParticleSystem || {};
     });
   };
 
+  ParticleSystem.syncFluidSettingsVisibility = function syncFluidSettingsVisibility() {
+    const panel = document.getElementById('settings-panel');
+    if (!panel) return;
+    panel.querySelectorAll('[data-fluid-setting]').forEach((group) => {
+      group.hidden = !config.fluidEnabled;
+    });
+  };
+
   ParticleSystem.syncSelfDriftSettingsVisibility = function syncSelfDriftSettingsVisibility() {
     const panel = document.getElementById('settings-panel');
     if (!panel) return;
@@ -449,6 +461,13 @@ window.ParticleSystem = window.ParticleSystem || {};
 
     panel.querySelectorAll('[data-velocity-stretch-setting]').forEach((group) => {
       group.hidden = !config.velocityStretchEnabled;
+    });
+  };
+
+  ParticleSystem.openMotionSection = function openMotionSection() {
+    const sections = document.querySelectorAll('details.settings-section');
+    sections.forEach((section) => {
+      section.open = section.dataset.settingsSection === 'motion';
     });
   };
 
@@ -513,6 +532,7 @@ window.ParticleSystem = window.ParticleSystem || {};
     ParticleSystem.syncConnectionSettingsVisibility();
     ParticleSystem.syncTrailSettingsVisibility();
     ParticleSystem.syncParticleRepulsionSettingsVisibility();
+    ParticleSystem.syncFluidSettingsVisibility();
     ParticleSystem.syncSelfDriftSettingsVisibility();
     ParticleSystem.syncVelocityStretchSettingsVisibility();
     ParticleSystem.syncPresetSelect();
@@ -549,6 +569,7 @@ window.ParticleSystem = window.ParticleSystem || {};
     if (key === 'showConnections') ParticleSystem.syncConnectionSettingsVisibility();
     if (key === 'trailEnabled') ParticleSystem.syncTrailSettingsVisibility();
     if (key === 'particleRepulsionEnabled') ParticleSystem.syncParticleRepulsionSettingsVisibility();
+    if (key === 'fluidEnabled') ParticleSystem.syncFluidSettingsVisibility();
     if (key === 'selfDriftEnabled') ParticleSystem.syncSelfDriftSettingsVisibility();
     if (key === 'velocityStretchEnabled') ParticleSystem.syncVelocityStretchSettingsVisibility();
     if (key === 'showFps' || key === 'showParticleCount') ParticleSystem.syncFpsIndicator();
@@ -625,6 +646,7 @@ window.ParticleSystem = window.ParticleSystem || {};
 
     ParticleSystem.syncControlsFromConfig();
     ParticleSystem.syncCursorMode();
+    if (presetKey === 'water') ParticleSystem.openMotionSection();
     ParticleSystem.createParticles();
     ParticleSystem.saveSettings();
   };

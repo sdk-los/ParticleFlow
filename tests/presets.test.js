@@ -10,11 +10,11 @@ const configSource = fs.readFileSync(path.join(root, 'js', 'config.js'), 'utf8')
 const settingsSource = fs.readFileSync(path.join(root, 'js', 'settings.js'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
-function loadPresets() {
+function loadPresets(documentOverride) {
   const context = {
     window: {},
     localStorage: { getItem: () => null, setItem: () => {} },
-    document: {
+    document: documentOverride || {
       querySelectorAll: () => [],
       getElementById: () => ({
         querySelector: () => null,
@@ -35,12 +35,35 @@ function loadPresets() {
 
 test('new presets are selectable and reset all configuration keys', () => {
   const { DEFAULT_CONFIG, SETTINGS_PRESETS } = loadPresets();
-  const newPresetKeys = ['constellation', 'comet', 'aurora', 'fireworks', 'nebula', 'emberfall', 'sakura', 'tidal', 'voltage', 'prismRush', 'monsoon', 'deepCurrent', 'neonVector'];
+  const newPresetKeys = ['water', 'constellation', 'comet', 'aurora', 'fireworks', 'nebula', 'emberfall', 'sakura', 'tidal', 'voltage', 'prismRush', 'monsoon', 'deepCurrent', 'neonVector', 'emeraldOrbit'];
 
   newPresetKeys.forEach((key) => {
     assert.match(indexHtml, new RegExp(`<option value="${key}">`));
     assert.deepEqual(Object.keys(SETTINGS_PRESETS[key].settings).sort(), Object.keys(DEFAULT_CONFIG).sort());
   });
+});
+
+test('Water preset reveals the motion section and closes the others', () => {
+  const sections = [
+    { dataset: { settingsSection: 'quick-start' }, open: true },
+    { dataset: { settingsSection: 'motion' }, open: false },
+    { dataset: { settingsSection: 'cursor' }, open: true },
+  ];
+  const documentStub = {
+    querySelectorAll: (selector) => selector === 'details.settings-section' ? sections : [],
+    getElementById: () => ({ querySelector: () => null, querySelectorAll: () => [] }),
+    addEventListener: () => {},
+  };
+  const system = loadPresets(documentStub);
+  system.syncControlsFromConfig = () => {};
+  system.syncCursorMode = () => {};
+  system.createParticles = () => {};
+  system.saveSettings = () => {};
+  system.resetAdaptiveQualityState = () => {};
+
+  system.applyPreset('water');
+
+  assert.deepEqual(sections.map((section) => section.open), [false, true, false]);
 });
 
 test('new presets keep conflicting or compounding expensive effects apart', () => {
@@ -119,6 +142,15 @@ test('new presets keep conflicting or compounding expensive effects apart', () =
   };
   assert.deepEqual(JSON.parse(JSON.stringify(SETTINGS_PRESETS.neonVector.settings)), expectedNeonVector);
   assert.equal(SETTINGS_PRESETS.bloom.settings.bloom, 0.9);
+
+  const { emeraldOrbit } = SETTINGS_PRESETS;
+  assert.equal(emeraldOrbit.settings.particleCount, 2148);
+  assert.equal(emeraldOrbit.settings.selfDriftMode, 'orbit');
+  assert.equal(emeraldOrbit.settings.selfDriftOrbitRepulsionEnabled, true);
+  assert.equal(emeraldOrbit.settings.colorPalette, 'speed');
+  assert.equal(emeraldOrbit.settings.backgroundColor, '#000000');
+  assert.equal(emeraldOrbit.settings.connectionColor, '#ff0000');
+  assert.equal(emeraldOrbit.settings.performanceProfile, 'unlimited');
 });
 
 test('applying a preset preserves optimization settings', () => {

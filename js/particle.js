@@ -112,10 +112,16 @@ window.ParticleSystem = window.ParticleSystem || {};
     }
 
     applyParticleRepulsion() {
-      if (!config.particleRepulsionEnabled || ParticleSystem.particles.length < 2) return;
+      if ((!config.particleRepulsionEnabled && !config.fluidEnabled) || ParticleSystem.particles.length < 2) return;
 
-      const radius = Math.max(1, config.particleRepulsionRadius);
-      const strength = Math.max(0, config.particleRepulsionStrength);
+      // В жидкостном режиме давление между частицами не даёт им проходить
+      // друг сквозь друга и позволяет им собираться внизу в плотный слой.
+      const radius = Math.max(1, config.fluidEnabled
+        ? Math.max(Number(config.particleRepulsionRadius) || 0, this.size * 4)
+        : config.particleRepulsionRadius);
+      const strength = Math.max(0, config.fluidEnabled
+        ? config.fluidPressure
+        : config.particleRepulsionStrength);
       let pushX = 0;
       let pushY = 0;
 
@@ -143,8 +149,30 @@ window.ParticleSystem = window.ParticleSystem || {};
       this.vy += pushY;
     }
 
+    applyFluidForces() {
+      if (!config.fluidEnabled || !config.bounce) return;
+
+      this.vy += Math.max(0, config.fluidGravity || 0);
+
+      if (!config.cursorInteractionEnabled || !ParticleSystem.isPointerActive()) return;
+      const dx = ParticleSystem.mouseX - this.x;
+      const dy = ParticleSystem.mouseY - this.y;
+      const distance = Math.hypot(dx, dy);
+      const radius = Math.max(1, config.attractionRadius || 1);
+      if (distance === 0 || distance >= radius) return;
+
+      // Курсор вытесняет жидкость, а скорость его движения передаёт ей импульс.
+      const falloff = (radius - distance) / radius;
+      const pressure = falloff * falloff * (config.attractionForce || 0)
+        * (config.fluidCursorStrength || 1);
+      this.vx -= (dx / distance) * pressure;
+      this.vy -= (dy / distance) * pressure;
+      this.vx += (ParticleSystem.pointerVelocityX || 0) * falloff * 0.045;
+      this.vy += (ParticleSystem.pointerVelocityY || 0) * falloff * 0.045;
+    }
+
     applyCursorInteraction() {
-      if (!config.cursorInteractionEnabled || config.cursorMode === 'trail' || !ParticleSystem.isPointerActive()) return;
+      if (config.fluidEnabled || !config.cursorInteractionEnabled || config.cursorMode === 'trail' || !ParticleSystem.isPointerActive()) return;
 
       const dist = ParticleSystem.distance(this.x, this.y, ParticleSystem.mouseX, ParticleSystem.mouseY);
       if (dist >= config.attractionRadius || dist === 0) return;
@@ -176,8 +204,9 @@ window.ParticleSystem = window.ParticleSystem || {};
     }
 
     applyFriction() {
-      this.vx *= CONSTANTS.FRICTION;
-      this.vy *= CONSTANTS.FRICTION;
+      const friction = config.fluidEnabled && config.bounce ? 0.94 : CONSTANTS.FRICTION;
+      this.vx *= friction;
+      this.vy *= friction;
     }
 
     handleBoundaries() {
@@ -190,6 +219,15 @@ window.ParticleSystem = window.ParticleSystem || {};
         if (this.y < 0 || this.y > canvasBounds.height) {
           this.vy *= -1;
           this.y = ParticleSystem.clamp(this.y, 0, canvasBounds.height);
+        }
+        if (config.fluidEnabled) {
+          // Потери энергии о стенки позволяют каплям осесть, а не подпрыгивать
+          // бесконечно под действием гравитации.
+          if (this.x === 0 || this.x === canvasBounds.width) this.vx *= 0.58;
+          if (this.y === 0 || this.y === canvasBounds.height) {
+            this.vy *= 0.38;
+            if (this.y === canvasBounds.height && Math.abs(this.vy) < 0.16) this.vy = 0;
+          }
         }
       } else {
         let wrapped = false;
@@ -235,6 +273,7 @@ window.ParticleSystem = window.ParticleSystem || {};
       }
       this.applySelfDrift();
       this.applyParticleRepulsion();
+      this.applyFluidForces();
       this.applyCursorInteraction();
 
       this.x += this.vx;

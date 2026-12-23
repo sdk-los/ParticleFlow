@@ -8,6 +8,9 @@ window.ParticleSystem = window.ParticleSystem || {};
   ParticleSystem.mouseY = -1000;
   ParticleSystem.pointerTrails = [];
   ParticleSystem.pointerResetTimeoutId = null;
+  ParticleSystem.pointerVelocityX = 0;
+  ParticleSystem.pointerVelocityY = 0;
+  ParticleSystem.pointerLastUpdateAt = 0;
 
   ParticleSystem.updatePointerPosition = function updatePointerPosition(clientX, clientY) {
     const canvas = document.getElementById('particle-canvas');
@@ -16,8 +19,18 @@ window.ParticleSystem = window.ParticleSystem || {};
       window.clearTimeout(ParticleSystem.pointerResetTimeoutId);
       ParticleSystem.pointerResetTimeoutId = null;
     }
-    ParticleSystem.mouseX = clientX - rect.left;
-    ParticleSystem.mouseY = clientY - rect.top;
+    const nextX = clientX - rect.left;
+    const nextY = clientY - rect.top;
+    const now = performance.now();
+    const elapsed = now - ParticleSystem.pointerLastUpdateAt;
+    if (ParticleSystem.isPointerActive() && elapsed > 0) {
+      const scale = Math.min(1, 16 / elapsed);
+      ParticleSystem.pointerVelocityX = (nextX - ParticleSystem.mouseX) * scale;
+      ParticleSystem.pointerVelocityY = (nextY - ParticleSystem.mouseY) * scale;
+    }
+    ParticleSystem.pointerLastUpdateAt = now;
+    ParticleSystem.mouseX = nextX;
+    ParticleSystem.mouseY = nextY;
     ParticleSystem.addPointerTrailPoint();
   };
 
@@ -38,6 +51,9 @@ window.ParticleSystem = window.ParticleSystem || {};
     }
     ParticleSystem.mouseX = CONSTANTS.MOUSE_OUT_OF_BOUNDS;
     ParticleSystem.mouseY = CONSTANTS.MOUSE_OUT_OF_BOUNDS;
+    ParticleSystem.pointerVelocityX = 0;
+    ParticleSystem.pointerVelocityY = 0;
+    ParticleSystem.pointerLastUpdateAt = 0;
   };
 
   ParticleSystem.isPointerActive = function isPointerActive() {

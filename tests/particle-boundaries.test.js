@@ -42,6 +42,10 @@ function loadParticleSystem(bounce) {
       selfDriftEnabled: false,
       cursorInteractionEnabled: false,
       pulsate: false,
+      fluidEnabled: false,
+      fluidGravity: 0.16,
+      fluidPressure: 0.72,
+      fluidCursorStrength: 1.15,
     },
     canvasBounds: { width: 100, height: 80 },
     randomBetween: () => 0,
@@ -128,6 +132,35 @@ test('disabled particle repulsion leaves velocity unchanged', () => {
 
   assert.equal(particle.vx, 0);
   assert.equal(particle.vy, 0);
+});
+
+test('fluid mode applies gravity and retains particles at the lower boundary', () => {
+  const ParticleSystem = loadParticleSystem(true);
+  ParticleSystem.config.fluidEnabled = true;
+  ParticleSystem.config.fluidGravity = 0.4;
+  const particle = new ParticleSystem.Particle(50, 79);
+  particle.vy = 1;
+
+  particle.update();
+
+  assert.equal(particle.y, 80);
+  assert.ok(particle.vy < 0, 'the particle should receive a damped upward bounce');
+});
+
+test('fluid mode lets the cursor displace nearby particles', () => {
+  const ParticleSystem = loadParticleSystem(true);
+  ParticleSystem.config.fluidEnabled = true;
+  ParticleSystem.config.cursorInteractionEnabled = true;
+  ParticleSystem.config.attractionRadius = 40;
+  ParticleSystem.config.attractionForce = 1;
+  ParticleSystem.mouseX = 60;
+  ParticleSystem.mouseY = 40;
+  ParticleSystem.isPointerActive = () => true;
+  const particle = new ParticleSystem.Particle(50, 40);
+
+  particle.applyFluidForces();
+
+  assert.ok(particle.vx < 0, 'the particle should be pushed away from the cursor');
 });
 
 test('velocity stretch aligns the particle with its velocity and restores the canvas', () => {

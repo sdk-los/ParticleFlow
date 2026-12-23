@@ -66,6 +66,7 @@
           </div>
           <select id="preset-select" class="select-control" aria-label="Пресеты настроек">
             <option value="">Пользовательские настройки</option>
+            <option value="water">Water</option>
             <option value="calm">Calm</option>
             <option value="neon">Neon</option>
             <option value="storm">Storm</option>
@@ -84,6 +85,7 @@
             <option value="deepCurrent">Deep Current</option>
             <option value="bloom">Bloom</option>
             <option value="neonVector">Neon Vector</option>
+            <option value="emeraldOrbit">Emerald Orbit</option>
           </select>
         </div>
       </div>
@@ -181,7 +183,7 @@
       </div>
     </details>
 
-    <details class="settings-section">
+    <details class="settings-section" data-settings-section="motion">
       <summary class="section-summary">
         <span>Движение</span>
         <span class="section-hint">Поведение частиц</span>
@@ -220,6 +222,47 @@
             <span class="control-value" data-display="particleRepulsionStrength">0.30</span>
           </div>
           <input type="range" data-setting="particleRepulsionStrength" min="0" max="1.2" step="0.01" value="0.3">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Режим жидкости</span>
+            <button class="setting-help" type="button" data-tooltip="Добавляет гравитацию, давление между частицами и вытеснение курсором. Работает при включённом отражении от границ: частицы оседают у нижней границы." aria-label="Что такое режим жидкости?">?</button>
+          </div>
+          <div class="toggle-wrapper">
+            <label class="toggle">
+              <input type="checkbox" data-setting="fluidEnabled">
+              <span class="slider"></span>
+            </label>
+            <span class="toggle-label">Выключен</span>
+          </div>
+        </div>
+
+        <div class="control-group" data-fluid-setting hidden>
+          <div class="control-label">
+            <span>Гравитация</span>
+            <button class="setting-help" type="button" data-tooltip="Сила, с которой частицы тянет вниз. Большое значение быстрее наполняет нижнюю часть экрана и делает отскоки заметнее." aria-label="Что означает гравитация жидкости?">?</button>
+            <span class="control-value" data-display="fluidGravity">0.16</span>
+          </div>
+          <input type="range" data-setting="fluidGravity" min="0.01" max="0.6" step="0.01" value="0.16">
+        </div>
+
+        <div class="control-group" data-fluid-setting hidden>
+          <div class="control-label">
+            <span>Давление жидкости</span>
+            <button class="setting-help" type="button" data-tooltip="Насколько активно соседние частицы раздвигают друг друга. Увеличьте, чтобы слой был более плотным и лучше сохранял объём; уменьшите для более мягкого смешивания." aria-label="Что означает давление жидкости?">?</button>
+            <span class="control-value" data-display="fluidPressure">0.72</span>
+          </div>
+          <input type="range" data-setting="fluidPressure" min="0.05" max="1.5" step="0.01" value="0.72">
+        </div>
+
+        <div class="control-group" data-fluid-setting hidden>
+          <div class="control-label">
+            <span>Сила курсора</span>
+            <button class="setting-help" type="button" data-tooltip="Множитель давления, создаваемого курсором. Чем выше значение, тем сильнее курсор раздвигает жидкость и передаёт ей движение." aria-label="Что означает сила курсора в жидкости?">?</button>
+            <span class="control-value" data-display="fluidCursorStrength">1.15</span>
+          </div>
+          <input type="range" data-setting="fluidCursorStrength" min="0.1" max="3" step="0.05" value="1.15">
         </div>
 
         <div class="control-group" data-particle-repulsion-setting>
