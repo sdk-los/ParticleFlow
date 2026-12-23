@@ -31,6 +31,15 @@ window.ParticleSystem = window.ParticleSystem || {};
     customColor1: ParticleSystem.updateParticleColors,
     customColor2: ParticleSystem.updateParticleColors,
     customColor3: ParticleSystem.updateParticleColors,
+    screenSplitCount: null,
+    screenSplitColor1: null,
+    screenSplitColor2: null,
+    screenSplitColor3: null,
+    screenSplitAngle: ParticleSystem.resetScreenSplitAnimation,
+    screenSplitAngleAnimated: ParticleSystem.resetScreenSplitAnimation,
+    screenSplitAngleSpeed: ParticleSystem.resetScreenSplitAnimation,
+    screenSplitRandomColors: ParticleSystem.resetScreenSplitAnimation,
+    screenSplitColorChangeSpeed: ParticleSystem.resetScreenSplitAnimation,
     cursorInteractionEnabled: ParticleSystem.syncCursorMode,
     cursorMode: ParticleSystem.syncCursorMode,
     pointerTrailLifetime: null,
@@ -174,12 +183,14 @@ window.ParticleSystem = window.ParticleSystem || {};
     if (key === 'chromaticAberration') return `${Math.round(value)} px`;
     if (key === 'pointerTrailMaxPoints' || key === 'particleRepulsionRadius') return `${Math.round(value)} px`;
     if (key === 'speedMultiplier' || key === 'selfDriftSpeed') return value.toFixed(1);
+    if (key === 'screenSplitAngleSpeed') return `${Math.round(value)}°/с`;
+    if (key === 'screenSplitColorChangeSpeed') return `${value.toFixed(2)} изм./с`;
     if (key === 'selfDriftOrbitRadius') return Math.round(value) + '%';
     return String(value);
   };
 
   ParticleSystem.getToggleLabelText = function getToggleLabelText(key, checked) {
-    if (key === 'bounce' || key === 'showParticleCount' || key === 'showFps' || key === 'selfDriftEnabled' || key === 'selfDriftOrbitRepulsionEnabled' || key === 'particleRepulsionEnabled' || key === 'fluidEnabled' || key === 'cursorInteractionEnabled' || key === 'adaptiveQualityEnabled' || key === 'prioritizeLastChangedSetting' || key === 'particleSizeVariance' || key === 'depthEnabled') {
+    if (key === 'bounce' || key === 'showParticleCount' || key === 'showFps' || key === 'selfDriftEnabled' || key === 'selfDriftOrbitRepulsionEnabled' || key === 'particleRepulsionEnabled' || key === 'fluidEnabled' || key === 'cursorInteractionEnabled' || key === 'adaptiveQualityEnabled' || key === 'prioritizeLastChangedSetting' || key === 'particleSizeVariance' || key === 'depthEnabled' || key === 'screenSplitAngleAnimated' || key === 'screenSplitRandomColors') {
       return checked ? 'Включена' : 'Выключена';
     }
     if (key === 'velocityStretchEnabled') return checked ? 'Включен' : 'Выключен';
@@ -295,9 +306,20 @@ window.ParticleSystem = window.ParticleSystem || {};
   };
 
   /* ── Presets ── */
+  // Пресеты описывают сцену, а не способ её оптимизации или отображения
+  // диагностических показателей. Эти параметры остаются выбором пользователя
+  // при переключении между сценами.
+  const PRESET_PRESERVED_SETTINGS = new Set([
+    'performanceProfile',
+    'adaptiveQualityEnabled',
+    'prioritizeLastChangedSetting',
+    'showFps',
+    'showParticleCount',
+  ]);
+
   ParticleSystem.doesPresetMatchConfig = function doesPresetMatchConfig(preset) {
     return Object.entries(preset.settings).every(
-      ([key, value]) => config[key] === value
+      ([key, value]) => PRESET_PRESERVED_SETTINGS.has(key) || config[key] === value
     );
   };
 
@@ -321,6 +343,23 @@ window.ParticleSystem = window.ParticleSystem || {};
     const isVisible = config.colorPalette === 'custom';
     customPaletteGroup.classList.toggle(CONSTANTS.CSS_VISIBLE_CLASS, isVisible);
     customPaletteGroup.hidden = !isVisible;
+  };
+
+  ParticleSystem.syncScreenSplitSettingsVisibility = function syncScreenSplitSettingsVisibility() {
+    const panel = document.getElementById('settings-panel');
+    if (!panel) return;
+    const isVisible = config.colorPalette === 'screenSplit';
+    panel.querySelectorAll('[data-screen-split-setting]').forEach((group) => {
+      group.hidden = !isVisible;
+    });
+    const thirdColorGroup = panel.querySelector('[data-screen-split-third-color]');
+    if (thirdColorGroup) thirdColorGroup.hidden = !isVisible || Number(config.screenSplitCount) !== 3;
+    panel.querySelectorAll('[data-screen-split-angle-animation]').forEach((group) => {
+      group.hidden = !isVisible || !config.screenSplitAngleAnimated;
+    });
+    panel.querySelectorAll('[data-screen-split-color-animation]').forEach((group) => {
+      group.hidden = !isVisible || !config.screenSplitRandomColors;
+    });
   };
 
   ParticleSystem.syncDriftDirectionVisibility = function syncDriftDirectionVisibility() {
@@ -521,6 +560,7 @@ window.ParticleSystem = window.ParticleSystem || {};
     ParticleSystem.syncPerformanceProfileLimits();
     ParticleSystem.getSettingsControls().forEach(ParticleSystem.syncControl);
     ParticleSystem.syncCustomPaletteVisibility();
+    ParticleSystem.syncScreenSplitSettingsVisibility();
     ParticleSystem.syncDriftDirectionVisibility();
     ParticleSystem.syncDriftOrbitVisibility();
     ParticleSystem.syncDriftOrbitRepulsionVisibility();
@@ -558,6 +598,7 @@ window.ParticleSystem = window.ParticleSystem || {};
       ParticleSystem.markHeavySettingChange(key);
     }
     if (key === 'colorPalette') ParticleSystem.syncCustomPaletteVisibility();
+    if (key === 'colorPalette' || key === 'screenSplitCount' || key === 'screenSplitAngleAnimated' || key === 'screenSplitRandomColors') ParticleSystem.syncScreenSplitSettingsVisibility();
     if (key === 'selfDriftMode') ParticleSystem.syncDriftDirectionVisibility();
     if (key === 'selfDriftMode') ParticleSystem.syncDriftOrbitVisibility();
     if (key === 'selfDriftMode') ParticleSystem.syncDriftOrbitRepulsionVisibility();
@@ -627,14 +668,9 @@ window.ParticleSystem = window.ParticleSystem || {};
     const preset = SETTINGS_PRESETS[presetKey];
     if (!preset) return;
 
-    const optimizationSettings = {
-      performanceProfile: config.performanceProfile,
-      adaptiveQualityEnabled: config.adaptiveQualityEnabled,
-      prioritizeLastChangedSetting: config.prioritizeLastChangedSetting,
-    };
-
-    Object.assign(config, preset.settings);
-    Object.assign(config, optimizationSettings);
+    Object.entries(preset.settings).forEach(([key, value]) => {
+      if (!PRESET_PRESERVED_SETTINGS.has(key)) config[key] = value;
+    });
     ParticleSystem.clearRuntimeOverrides();
     ParticleSystem.resetAdaptiveQualityState();
     ParticleSystem.clampConfigToPerformanceProfile();

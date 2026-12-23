@@ -194,6 +194,7 @@ window.ParticleSystem = window.ParticleSystem || {};
   };
 
   ParticleSystem.animate = function animate(timestamp) {
+    ParticleSystem.updateScreenSplitAnimation(timestamp);
     ParticleSystem.renderBackground();
     ParticleSystem.drawAurora(timestamp);
     ParticleSystem.drawPointerTrails(timestamp);

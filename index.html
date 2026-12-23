@@ -631,6 +631,7 @@
             <option value="rainbow">Радужная</option>
             <option value="speed">Цвет от скорости</option>
             <option value="custom">Пользовательская</option>
+            <option value="screenSplit">Цветовые зоны</option>
           </select>
         </div>
 
@@ -649,6 +650,88 @@
               <input type="color" data-setting="customColor3" value="#f97316">
             </label>
           </div>
+        </div>
+
+        <div class="control-group" data-screen-split-setting hidden>
+          <div class="control-label">
+            <span>Число цветовых зон</span>
+            <button class="setting-help" type="button" data-tooltip="Экран можно разделить на две или три равные цветовые зоны." aria-label="Что означает число цветовых зон?">?</button>
+          </div>
+          <select data-setting="screenSplitCount" class="select-control">
+            <option value="2">2 зоны</option>
+            <option value="3">3 зоны</option>
+          </select>
+        </div>
+
+        <div class="control-group" data-screen-split-setting hidden>
+          <div class="control-label">
+            <span>Цвета зон</span>
+          </div>
+          <div class="color-controls">
+            <label class="color-control" title="Цвет первой зоны">
+              <input type="color" data-setting="screenSplitColor1" value="#0acf83">
+            </label>
+            <label class="color-control" title="Цвет второй зоны">
+              <input type="color" data-setting="screenSplitColor2" value="#38bdf8">
+            </label>
+            <label class="color-control" title="Цвет третьей зоны" data-screen-split-third-color hidden>
+              <input type="color" data-setting="screenSplitColor3" value="#f97316">
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group" data-screen-split-setting hidden>
+          <div class="control-label">
+            <span>Угол разделителя</span>
+            <button class="setting-help" type="button" data-tooltip="0° — вертикальный разделитель, 90° — горизонтальный. Промежуточные значения задают наклон." aria-label="Что означает угол разделителя?">?</button>
+            <span class="control-value" data-display="screenSplitAngle">0</span>
+          </div>
+          <input type="range" data-setting="screenSplitAngle" min="0" max="180" step="1" value="0">
+        </div>
+
+        <div class="control-group" data-screen-split-setting hidden>
+          <div class="control-label">
+            <span>Анимировать угол</span>
+          </div>
+          <div class="toggle-wrapper">
+            <label class="toggle">
+              <input type="checkbox" data-setting="screenSplitAngleAnimated">
+              <span class="slider"></span>
+            </label>
+            <span class="toggle-label">Выключено</span>
+          </div>
+        </div>
+
+        <div class="control-group" data-screen-split-setting data-screen-split-angle-animation hidden>
+          <div class="control-label">
+            <span>Скорость поворота</span>
+            <button class="setting-help" type="button" data-tooltip="Скорость вращения разделителя. Отрицательные значения меняют направление." aria-label="Что означает скорость поворота?">?</button>
+            <span class="control-value" data-display="screenSplitAngleSpeed">6°/с</span>
+          </div>
+          <input type="range" data-setting="screenSplitAngleSpeed" min="-30" max="30" step="1" value="6">
+        </div>
+
+        <div class="control-group" data-screen-split-setting hidden>
+          <div class="control-label">
+            <span>Случайные цвета</span>
+            <button class="setting-help" type="button" data-tooltip="Периодически подбирает новые яркие цвета для всех зон. Ручные цвета при этом не изменяются." aria-label="Что такое случайные цвета?">?</button>
+          </div>
+          <div class="toggle-wrapper">
+            <label class="toggle">
+              <input type="checkbox" data-setting="screenSplitRandomColors">
+              <span class="slider"></span>
+            </label>
+            <span class="toggle-label">Выключено</span>
+          </div>
+        </div>
+
+        <div class="control-group" data-screen-split-setting data-screen-split-color-animation hidden>
+          <div class="control-label">
+            <span>Скорость смены цветов</span>
+            <button class="setting-help" type="button" data-tooltip="Количество случайных смен цвета в секунду. Меньшее значение делает смену реже." aria-label="Что означает скорость смены цветов?">?</button>
+            <span class="control-value" data-display="screenSplitColorChangeSpeed">0.20 изм./с</span>
+          </div>
+          <input type="range" data-setting="screenSplitColorChangeSpeed" min="0.05" max="2" step="0.05" value="0.2">
         </div>
       </div>
     </details>

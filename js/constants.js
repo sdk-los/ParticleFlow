@@ -49,6 +49,7 @@ window.ParticleSystem = window.ParticleSystem || {};
     rainbow: { label: 'Радужная', hues: [0, 45, 90, 150, 205, 265, 315] },
     speed: { label: 'Цвет от скорости', hues: [] },
     custom: { label: 'Пользовательская', hues: [] },
+    screenSplit: { label: 'Цветовые зоны', hues: [] },
   });
 
   ParticleSystem.CURSOR_MODES = Object.freeze({

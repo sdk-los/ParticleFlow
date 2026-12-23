@@ -326,6 +326,79 @@ window.ParticleSystem = window.ParticleSystem || {};
     return `hsl(${Math.round(hue)}, 100%, 50%)`;
   };
 
+  ParticleSystem.screenSplitAnimationState = {
+    angle: null,
+    lastTimestamp: null,
+    lastColorChangeAt: null,
+    colors: null,
+  };
+
+  ParticleSystem.resetScreenSplitAnimation = function resetScreenSplitAnimation() {
+    const state = ParticleSystem.screenSplitAnimationState;
+    state.angle = Number(config.screenSplitAngle) || 0;
+    state.lastTimestamp = null;
+    state.lastColorChangeAt = null;
+    state.colors = null;
+  };
+
+  ParticleSystem.getRandomScreenSplitColor = function getRandomScreenSplitColor() {
+    const hue = Math.floor(Math.random() * 360);
+    const saturation = 72 + Math.floor(Math.random() * 29);
+    const lightness = 45 + Math.floor(Math.random() * 16);
+    return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+  };
+
+  ParticleSystem.updateScreenSplitAnimation = function updateScreenSplitAnimation(timestamp) {
+    const state = ParticleSystem.screenSplitAnimationState;
+    if (!Number.isFinite(timestamp)) return;
+
+    if (state.angle === null) state.angle = Number(config.screenSplitAngle) || 0;
+    if (config.screenSplitAngleAnimated && state.lastTimestamp !== null) {
+      const elapsedSeconds = Math.max(0, timestamp - state.lastTimestamp) / 1000;
+      // Цветовые зоны имеют направление: при переходе 180° → 0° их стороны
+      // менялись бы местами. Полный круг сохраняет это движение непрерывным.
+      state.angle = ((state.angle + elapsedSeconds * config.screenSplitAngleSpeed) % 360 + 360) % 360;
+    } else if (!config.screenSplitAngleAnimated) {
+      state.angle = Number(config.screenSplitAngle) || 0;
+    }
+    state.lastTimestamp = timestamp;
+
+    if (!config.screenSplitRandomColors) {
+      state.colors = null;
+      state.lastColorChangeAt = null;
+      return;
+    }
+
+    const changesPerSecond = Math.max(0.05, Number(config.screenSplitColorChangeSpeed) || 0.2);
+    if (state.lastColorChangeAt === null || timestamp - state.lastColorChangeAt >= 1000 / changesPerSecond) {
+      state.colors = [
+        ParticleSystem.getRandomScreenSplitColor(),
+        ParticleSystem.getRandomScreenSplitColor(),
+        ParticleSystem.getRandomScreenSplitColor(),
+      ];
+      state.lastColorChangeAt = timestamp;
+    }
+  };
+
+  // Угол 0° задаёт вертикальный разделитель; 90° — горизонтальный.
+  // Нормализация по диагонали проекции сохраняет зоны равными при любом угле.
+  ParticleSystem.getScreenSplitParticleColor = function getScreenSplitParticleColor(x, y) {
+    const width = ParticleSystem.canvasBounds?.width || 1;
+    const height = ParticleSystem.canvasBounds?.height || 1;
+    const currentAngle = ParticleSystem.screenSplitAnimationState.angle;
+    const angle = (currentAngle === null ? Number(config.screenSplitAngle) || 0 : currentAngle) * Math.PI / 180;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const span = Math.abs(cos) + Math.abs(sin) || 1;
+    const projection = ((x / width) - 0.5) * cos + ((y / height) - 0.5) * sin;
+    const progress = ParticleSystem.clamp(projection / span + 0.5, 0, 0.999999);
+    const zoneCount = Number(config.screenSplitCount) === 3 ? 3 : 2;
+    const colors = ParticleSystem.screenSplitAnimationState.colors
+      || [config.screenSplitColor1, config.screenSplitColor2, config.screenSplitColor3];
+    const color = colors[Math.floor(progress * zoneCount)];
+    return typeof color === 'string' ? color : ParticleSystem.DEFAULT_CONFIG.screenSplitColor1;
+  };
+
   ParticleSystem.getParticleColor = function getParticleColor() {
     const palette = COLOR_PALETTES[config.colorPalette] || COLOR_PALETTES.mono;
 

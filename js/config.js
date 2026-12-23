@@ -78,6 +78,16 @@ window.ParticleSystem = window.ParticleSystem || {};
     adaptiveQualityEnabled: true,
     prioritizeLastChangedSetting: true,
     performanceProfile: 'balanced',
+    // Добавляются в конец: позиционные ссылки на старые сцены остаются валидными.
+    screenSplitCount: 2,
+    screenSplitColor1: '#0acf83',
+    screenSplitColor2: '#38bdf8',
+    screenSplitColor3: '#f97316',
+    screenSplitAngle: 0,
+    screenSplitAngleAnimated: false,
+    screenSplitAngleSpeed: 6,
+    screenSplitRandomColors: false,
+    screenSplitColorChangeSpeed: 0.2,
   });
 
   // Профиль ограничивает наиболее дорогие параметры, не меняя художественные
@@ -857,6 +867,12 @@ window.ParticleSystem = window.ParticleSystem || {};
     if (key.startsWith('customColor')) {
       return ParticleSystem.isValidHexColor(value) ? value : defaultValue;
     }
+    if (key.startsWith('screenSplitColor')) {
+      return ParticleSystem.isValidHexColor(value) ? value : defaultValue;
+    }
+    if (key === 'screenSplitCount') {
+      return value === 2 || value === 3 ? value : defaultValue;
+    }
     if (typeof defaultValue === 'string') {
       return typeof value === 'string' ? value : defaultValue;
     }
@@ -877,7 +893,9 @@ window.ParticleSystem = window.ParticleSystem || {};
       const missingSettings = keys.length - decoded[1]?.length;
       if (!Array.isArray(decoded) || decoded.length !== 2
         || decoded[0] !== CONSTANTS.SCENE_VERSION || !Array.isArray(decoded[1])
-        || missingSettings < 0 || missingSettings > 2) return null;
+        // Последние девять ключей — настройки цветовых зон. Старые ссылки не
+        // содержат их, поэтому дополняем сцену значениями по умолчанию.
+        || missingSettings < 0 || missingSettings > 9) return null;
 
       const settings = {};
       for (let index = 0; index < keys.length; index += 1) {

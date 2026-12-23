@@ -160,6 +160,8 @@ test('applying a preset preserves optimization settings', () => {
   config.performanceProfile = 'economy';
   config.adaptiveQualityEnabled = false;
   config.prioritizeLastChangedSetting = false;
+  config.showFps = false;
+  config.showParticleCount = false;
 
   config.particleCount = 42;
   config.shadowBlur = 7;
@@ -175,8 +177,29 @@ test('applying a preset preserves optimization settings', () => {
   assert.equal(config.performanceProfile, 'economy');
   assert.equal(config.adaptiveQualityEnabled, false);
   assert.equal(config.prioritizeLastChangedSetting, false);
+  assert.equal(config.showFps, false);
+  assert.equal(config.showParticleCount, false);
   assert.equal(config.particleCount, 120);
   assert.equal(config.shadowBlur, 8);
+});
+
+test('a preset remains selected when performance and optimization settings differ', () => {
+  const system = loadPresets();
+  const { config } = system;
+
+  config.performanceProfile = 'unlimited';
+  config.adaptiveQualityEnabled = false;
+  config.prioritizeLastChangedSetting = false;
+  config.showFps = false;
+  config.showParticleCount = false;
+
+  Object.entries(system.SETTINGS_PRESETS.neon.settings).forEach(([key, value]) => {
+    if (!['performanceProfile', 'adaptiveQualityEnabled', 'prioritizeLastChangedSetting', 'showFps', 'showParticleCount'].includes(key)) {
+      config[key] = value;
+    }
+  });
+
+  assert.equal(system.doesPresetMatchConfig(system.SETTINGS_PRESETS.neon), true);
 });
 
 test('adaptive quality flags are present in default settings and persisted scene data', () => {

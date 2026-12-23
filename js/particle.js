@@ -61,7 +61,9 @@ window.ParticleSystem = window.ParticleSystem || {};
       const renderState = this.getRenderState();
       const color = config.colorPalette === 'speed'
         ? ParticleSystem.getSpeedParticleColor(this.vx, this.vy)
-        : this.color;
+        : config.colorPalette === 'screenSplit'
+          ? ParticleSystem.getScreenSplitParticleColor(renderState.x, renderState.y)
+          : this.color;
       
       // Draw trail if enabled (optimized with lineWidth gradient)
       if (config.trailEnabled && this.trail.length > 1) {
