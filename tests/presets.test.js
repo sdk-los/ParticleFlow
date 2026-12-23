@@ -149,6 +149,7 @@ test('new presets keep conflicting or compounding expensive effects apart', () =
   assert.equal(emeraldOrbit.settings.selfDriftOrbitRepulsionEnabled, true);
   assert.equal(emeraldOrbit.settings.colorPalette, 'speed');
   assert.equal(emeraldOrbit.settings.backgroundColor, '#000000');
+  assert.equal(emeraldOrbit.settings.showConnections, false);
   assert.equal(emeraldOrbit.settings.connectionColor, '#ff0000');
   assert.equal(emeraldOrbit.settings.performanceProfile, 'unlimited');
 });

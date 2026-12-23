@@ -721,7 +721,7 @@ window.ParticleSystem = window.ParticleSystem || {};
       auroraEnabled: false,
       auroraIntensity: 0.25,
       auroraSpeed: 0.6,
-      showConnections: true,
+      showConnections: false,
       connectionDistance: 101,
       connectionWidth: 0.6,
       connectionOpacity: 0.6,
